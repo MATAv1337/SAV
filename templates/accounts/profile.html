@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Mon Profil — SAVtech{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>👤 Mon Profil</h1>
+        <p>{{ user.email }} — {{ user.get_role_display }}</p>
+    </div>
+
+    <div class="card">
+        <form method="post" class="form" id="profile-form">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div class="alert alert-error">
+                {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="profile-prenom">Prénom</label>
+                    {{ form.prenom }}
+                </div>
+                <div class="form-group">
+                    <label for="profile-nom">Nom</label>
+                    {{ form.nom }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="profile-telephone">Téléphone</label>
+                {{ form.telephone }}
+            </div>
+
+            <div class="form-group form-check">
+                {{ form.sms_active }}
+                <label for="profile-sms">Recevoir les notifications par SMS</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Enregistrer les modifications
+            </button>
+        </form>
+    </div>
+
+    <div class="card" style="margin-top: 1.5rem;">
+        <h2>Informations du compte</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="info-label">Email</span>
+                <span class="info-value">{{ user.email }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Rôle</span>
+                <span class="info-value badge badge-{{ user.role }}">{{ user.get_role_display }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Inscrit le</span>
+                <span class="info-value">{{ user.date_inscription|date:"d/m/Y à H:i" }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Email vérifié</span>
+                <span class="info-value">{% if user.email_verifie %}✅ Oui{% else %}❌ Non{% endif %}</span>
+            </div>
+            {% if user.site %}
+            <div class="info-item">
+                <span class="info-label">Centre</span>
+                <span class="info-value">{{ user.site.nom }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

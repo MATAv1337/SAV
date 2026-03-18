@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SAVtech Solutions{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Plateforme de Suivi des Réparations SAV — SAVtech Solutions{% endblock %}">
+    <link rel="stylesheet" href="/static/css/style.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    {% if user.is_authenticated %}
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <span class="brand-icon">🔧</span> SAVtech
+            </a>
+            <div class="nav-links">
+                {% if user.is_admin %}
+                    <a href="{% url 'repairs:admin_list' %}" class="nav-link">📋 Demandes</a>
+                    <a href="{% url 'accounts:admin_user_list' %}" class="nav-link">👥 Utilisateurs</a>
+                    <a href="{% url 'multisite:centre_list' %}" class="nav-link">🏢 Centres</a>
+                {% elif user.is_technicien %}
+                    <a href="{% url 'repairs:technicien_list' %}" class="nav-link">🔧 Mes Interventions</a>
+                {% elif user.is_client %}
+                    <a href="{% url 'repairs:client_list' %}" class="nav-link">📋 Mes Demandes</a>
+                    <a href="{% url 'repairs:create_demande' %}" class="nav-link">➕ Nouvelle Demande</a>
+                {% endif %}
+                <div class="nav-user">
+                    <a href="{% url 'accounts:profile' %}" class="nav-link">👤 {{ user.prenom }}</a>
+                    <a href="{% url 'accounts:logout' %}" class="nav-link nav-logout">Déconnexion</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+            <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2026 SAVtech Solutions — EMSI INNOVATION</p>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

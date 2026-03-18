@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle demande — SAVtech{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>➕ Nouvelle Demande de Réparation</h1>
+    </div>
+
+    <div class="card">
+        <form method="post" enctype="multipart/form-data" class="form" id="create-repair-form">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div class="alert alert-error">
+                {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <h2>📱 Informations de l'appareil</h2>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="repair-type">Type d'appareil</label>
+                    {{ form.type_appareil }}
+                </div>
+                <div class="form-group">
+                    <label for="repair-marque">Marque</label>
+                    {{ form.marque }}
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="repair-modele">Modèle</label>
+                    {{ form.modele }}
+                </div>
+                <div class="form-group">
+                    <label for="repair-serie">Numéro de série</label>
+                    {{ form.numero_serie }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="repair-description">Description de la panne</label>
+                {{ form.description_panne }}
+            </div>
+
+            <div class="form-group form-check">
+                {{ form.sous_garantie }}
+                <label for="repair-garantie">Appareil sous garantie</label>
+            </div>
+
+            <h2>📎 Pièces jointes</h2>
+            <div class="form-group">
+                <label for="upload-fichier">Photos ou documents (JPG, PNG, PDF — max 5 Mo)</label>
+                <input type="file" name="fichier" class="form-control" id="upload-fichier"
+                       accept=".jpg,.jpeg,.png,.pdf" multiple>
+                <small class="form-hint">Vous pouvez sélectionner plusieurs fichiers</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Soumettre la demande</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

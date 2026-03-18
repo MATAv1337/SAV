@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Connexion — SAVtech{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="auth-icon">🔧</span>
+            <h1>SAVtech Solutions</h1>
+            <p>Connectez-vous à votre espace</p>
+        </div>
+
+        <form method="post" class="auth-form" id="login-form">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div class="alert alert-error">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="login-email">Adresse email</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                <span class="form-error">{{ form.email.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="login-password">Mot de passe</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                <span class="form-error">{{ form.password.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="login-submit">
+                Se connecter
+            </button>
+        </form>
+
+        <div class="auth-links">
+            <a href="{% url 'accounts:password_reset_request' %}">Mot de passe oublié ?</a>
+            <a href="{% url 'accounts:register' %}">Créer un compte client</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

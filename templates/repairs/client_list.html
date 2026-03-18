@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Mes demandes — SAVtech{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>📋 Mes Demandes de Réparation</h1>
+        <a href="{% url 'repairs:create_demande' %}" class="btn btn-primary">
+            ➕ Nouvelle demande
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table" id="client-repairs-table">
+                <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Appareil</th>
+                        <th>Statut</th>
+                        <th>Créée le</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in demandes %}
+                    <tr>
+                        <td><strong>{{ d.numero_ticket }}</strong></td>
+                        <td>{{ d.type_appareil }} {{ d.marque }} {{ d.modele }}</td>
+                        <td><span class="badge badge-status badge-{{ d.statut }}">{{ d.get_statut_display }}</span></td>
+                        <td>{{ d.date_creation|date:"d/m/Y" }}</td>
+                        <td>
+                            <a href="{% url 'repairs:detail_demande' pk=d.pk %}" class="btn btn-sm">Voir</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">
+                            Aucune demande pour le moment.
+                            <a href="{% url 'repairs:create_demande' %}">Créer votre première demande</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

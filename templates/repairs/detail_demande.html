@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}{{ demande.numero_ticket }} — SAVtech{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>🎫 {{ demande.numero_ticket }}</h1>
+        <span class="badge badge-status badge-{{ demande.statut }}">{{ demande.get_statut_display }}</span>
+    </div>
+
+    <div class="detail-grid">
+        <!-- Left: Repair Info -->
+        <div class="card">
+            <h2>📱 Appareil</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Type</span>
+                    <span class="info-value">{{ demande.type_appareil }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Marque</span>
+                    <span class="info-value">{{ demande.marque }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Modèle</span>
+                    <span class="info-value">{{ demande.modele }}</span>
+                </div>
+                {% if demande.numero_serie %}
+                <div class="info-item">
+                    <span class="info-label">N° de série</span>
+                    <span class="info-value">{{ demande.numero_serie }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <h3>🔍 Description de la panne</h3>
+            <p class="description-text">{{ demande.description_panne }}</p>
+
+            {% if demande.sous_garantie %}
+            <div class="alert alert-info">
+                🛡️ Cet appareil est sous garantie — réparation gratuite.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: Status & Actions -->
+        <div class="card">
+            <h2>📋 Informations</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Client</span>
+                    <span class="info-value">{{ demande.client.nom_complet }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Technicien</span>
+                    <span class="info-value">
+                        {% if demande.technicien %}
+                            {{ demande.technicien.nom_complet }}
+                        {% else %}
+                            <em>Non assigné</em>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Créée le</span>
+                    <span class="info-value">{{ demande.date_creation|date:"d/m/Y à H:i" }}</span>
+                </div>
+                {% if demande.montant_devis %}
+                <div class="info-item">
+                    <span class="info-label">Devis</span>
+                    <span class="info-value">{{ demande.montant_devis }} €</span>
+                </div>
+                {% endif %}
+                {% if demande.centre %}
+                <div class="info-item">
+                    <span class="info-label">Centre</span>
+                    <span class="info-value">{{ demande.centre.nom }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Admin Actions -->
+            {% if user.is_admin %}
+            <hr>
+            <h3>⚙️ Actions Admin</h3>
+
+            <!-- Assign Technician -->
+            <form method="post" action="{% url 'repairs:assign_technicien' pk=demande.pk %}" class="inline-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Assigner un technicien</label>
+                    {{ assign_form.technicien }}
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Assigner</button>
+            </form>
+
+            <!-- Set Devis -->
+            <form method="post" action="{% url 'repairs:set_devis' pk=demande.pk %}" class="inline-form" style="margin-top:1rem;">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Devis (€)</label>
+                        {{ devis_form.montant_devis }}
+                    </div>
+                    <div class="form-group">
+                        <label>Mode paiement</label>
+                        {{ devis_form.mode_paiement }}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Enregistrer devis</button>
+            </form>
+
+            <!-- Transfer -->
+            <a href="#" class="btn btn-secondary btn-sm" style="margin-top:0.5rem;"
+               onclick="document.getElementById('transfer-form').style.display='block'">
+                🔄 Transférer
+            </a>
+            <form method="post" action="{% url 'multisite:initier_transfert' demande_pk=demande.pk %}"
+                  class="inline-form" id="transfer-form" style="display:none; margin-top:0.5rem;">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Centre de destination</label>
+                    <select name="centre_destination" class="form-control">
+                        <option value="">— Sélectionnez —</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Motif</label>
+                    <textarea name="motif" class="form-control" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Transférer</button>
+            </form>
+            {% endif %}
+
+            <!-- Edit button -->
+            {% if user.is_admin or user.is_technicien or demande.statut == 'Recu' and demande.client == user %}
+            <a href="{% url 'repairs:edit_demande' pk=demande.pk %}" class="btn btn-secondary" style="margin-top:1rem;">
+                ✏️ Modifier
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Attachments -->
+    {% if pieces_jointes %}
+    <div class="card" style="margin-top:1.5rem;">
+        <h2>📎 Pièces jointes ({{ pieces_jointes.count }})</h2>
+        <div class="attachments-grid">
+            {% for piece in pieces_jointes %}
+            <div class="attachment-item">
+                {% if piece.miniature %}
+                <img src="{{ piece.miniature.url }}" alt="{{ piece.nom_original }}" class="attachment-thumb">
+                {% else %}
+                <div class="attachment-icon">📄</div>
+                {% endif %}
+                <div class="attachment-info">
+                    <span class="attachment-name">{{ piece.nom_original }}</span>
+                    <span class="attachment-size">{{ piece.taille|filesizeformat }}</span>
+                </div>
+                <div class="attachment-actions">
+                    <a href="{% url 'repairs:download_attachment' pk=piece.pk %}" class="btn btn-sm">⬇️</a>
+                    {% if user.is_admin or demande.statut == 'Recu' and demande.client == user %}
+                    <form method="post" action="{% url 'repairs:delete_attachment' pk=piece.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger" 
+                                onclick="return confirm('Supprimer ce fichier ?')">🗑️</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
